@@ -1,0 +1,174 @@
+Agentic AI Workflow - Setup Guide
+Requirements
+Python Packages
+bashpip install gspread google-auth google-auth-oauthlib google-auth-httplib2
+pip install openai
+pip install python-dotenv
+Or use the requirements.txt:
+txtgspread==5.12.0
+google-auth==2.23.4
+google-auth-oauthlib==1.1.0
+google-auth-httplib2==0.1.1
+openai==0.28.0
+python-dotenv==1.0.0
+Setup Instructions
+1. Google Sheets API Setup
+
+Go to Google Cloud Console
+Create a new project or select existing one
+Enable Google Sheets API and Google Drive API
+Create credentials → Service Account
+Download the JSON credentials file
+Share your Google Sheet with the service account email
+
+2. OpenAI API Setup
+
+Go to OpenAI Platform
+Create account and get API key
+Add billing method for API usage
+
+3. Email Setup (Gmail)
+
+Enable 2-factor authentication on Gmail
+Generate App Password:
+
+Go to Google Account settings
+Security → 2-Step Verification → App passwords
+Generate password for "Mail"
+
+
+
+4. Google Sheet Structure
+Create a Google Sheet with these columns:
+
+name (Customer name)
+email (Customer email)
+phone (Phone number)
+inquiry_type (Type of inquiry)
+message (Inquiry message)
+timestamp (Submission time)
+status (Processing status - auto-added)
+
+5. Configuration
+Update the config dictionary in the main function:
+pythonconfig = {
+    'google_credentials_path': 'path/to/service-account.json',
+    'spreadsheet_id': 'your-sheet-id-from-url',
+    'worksheet_name': 'Sheet1',
+    'openai_api_key': 'sk-your-api-key',
+    'model': 'gpt-3.5-turbo',
+    'smtp_server': 'smtp.gmail.com',
+    'smtp_port': 587,
+    'email': 'your-email@gmail.com',
+    'email_password': 'your-app-password',
+    'polling_interval': 60
+}
+6. Environment Variables (Recommended)
+Create a .env file:
+envGOOGLE_CREDENTIALS_PATH=path/to/service-account.json
+SPREADSHEET_ID=your-sheet-id
+OPENAI_API_KEY=sk-your-api-key
+SMTP_EMAIL=your-email@gmail.com
+SMTP_PASSWORD=your-app-password
+Then load in Python:
+pythonimport os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+config = {
+    'google_credentials_path': os.getenv('GOOGLE_CREDENTIALS_PATH'),
+    'spreadsheet_id': os.getenv('SPREADSHEET_ID'),
+    'openai_api_key': os.getenv('OPENAI_API_KEY'),
+    'email': os.getenv('SMTP_EMAIL'),
+    'email_password': os.getenv('SMTP_PASSWORD'),
+    # ... other settings
+}
+Usage
+
+Run the workflow:
+bashpython agentic_workflow.py
+
+The system will:
+
+Monitor Google Sheets for new entries
+Categorize inquiries using AI
+Generate personalized responses
+Send automatic emails
+Update processing status
+Generate analytics reports
+
+
+Stop the workflow:
+
+Press Ctrl+C to stop gracefully
+
+
+
+Features Implemented
+✅ Real-time Google Sheets monitoring
+✅ AI-powered inquiry categorization
+✅ Intelligent response generation
+✅ Automated email sending
+✅ Status tracking in sheets
+✅ Analytics and reporting
+✅ Error handling and logging
+✅ Duplicate entry prevention
+Customization Options
+Add New Categories
+pythonself.inquiry_categories = {
+    'devops': ['devops', 'aws', 'docker'],
+    'blockchain': ['blockchain', 'crypto', 'web3'],  # Add new category
+    # ... existing categories
+}
+Custom Response Templates
+pythondef _get_fallback_response(self, inquiry: InquiryData, category: str) -> str:
+    templates = {
+        'blockchain': f"Dear {inquiry.name},\n\nThank you for your blockchain inquiry...",
+        # Add custom templates
+    }
+Add SMS/WhatsApp Integration
+python# Install twilio: pip install twilio
+from twilio.rest import Client
+
+class SMSAgent:
+    def __init__(self, account_sid, auth_token):
+        self.client = Client(account_sid, auth_token)
+    
+    def send_sms(self, to_number, message):
+        # SMS implementation
+Advanced Features You Can Add
+
+Database Integration: Replace Google Sheets with MySQL/PostgreSQL
+Web Dashboard: Add Flask/Django dashboard for monitoring
+Webhook Support: Real-time triggers instead of polling
+Multi-language Support: Auto-detect and respond in customer's language
+Priority Handling: VIP customer fast-track
+Integration APIs: CRM, Slack, Teams notifications
+Machine Learning: Customer sentiment analysis
+Scheduling: Appointment booking automation
+
+Cost Considerations
+
+OpenAI API: ~$0.002 per 1K tokens (very affordable)
+Google Sheets API: Free up to 300 requests/minute
+Email: Free with Gmail
+Total: Usually under $10/month for small businesses
+
+Security Best Practices
+
+Use environment variables for sensitive data
+Enable API key restrictions in Google Cloud
+Use OAuth2 instead of service accounts for production
+Implement rate limiting
+Add input validation and sanitization
+Regular credential rotation
+
+Support
+This system gives you everything n8n provides but with:
+
+✅ Complete code control
+✅ No subscription fees
+✅ Custom business logic
+✅ Advanced AI capabilities
+✅ Unlimited scalability
